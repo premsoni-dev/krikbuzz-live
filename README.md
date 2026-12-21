@@ -16,13 +16,56 @@ Requires Node 20+ and PostgreSQL.
 ```bash
 npm install
 createdb krikbuzz
-export DATABASE_URL=postgres://user:pass@localhost:5432/krikbuzz
-export ADMIN_EMAIL=admin@example.com        # optional: creates an admin account at boot
-export ADMIN_PASSWORD=change-me-please      # required together with ADMIN_EMAIL
-npm start                                   # http://localhost:3000
+cp .env.example .env        # then edit DATABASE_URL and, optionally, the admin login
+set -a; source .env; set +a # load the variables into your shell
+npm start                   # http://localhost:3000
 ```
 
+`.env.example` lists every variable. `.env` is gitignored and must never be committed.
+
 Tables are created on boot. The `demo` match is seeded and the simulator starts automatically.
+The architecture, data model and trade-offs are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Test logins
+
+No accounts are shipped. Two kinds exist:
+
+- **Admin:** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your `.env`. The admin is created at boot
+  and can start and pause the simulator.
+- **Fans:** sign up from the app, or call `POST /api/auth/signup`.
+
+The test suite creates its own fixture users in `TEST_DATABASE_URL`. Those credentials are
+throwaway and are never valid on a deployed instance. Do not reuse them anywhere else.
+
+## Feature status
+
+| Area | Status |
+| --- | --- |
+| M1 Auth and roles (bearer tokens, server-side admin guard) | Done |
+| M2 Sequenced feed, scorecard, overs (legal balls), run rate | Done |
+| M3 Realtime fan-out and seq-based reconnect replay | Done. Load-tested with 50 clients. |
+| M4 Predictions: locking, one per over, 10/3/0 scoring, live leaderboard | Done |
+| M5 Fan chat: realtime, 5 per 10 s rate limit, AI moderation (422) | Done |
+| M6a One line of AI commentary per ball, never blocking | Done. Template fallback when no LLM key. |
+| M6b Ask the match, grounded, refuses what it can't answer | Done. Intent-based, number-checked. |
+| M7 Responsive UI, loading/empty/error states, a11y basics | Done. Checked at 390 px and 1200 px. |
+| G1 Scale across 2 instances with Redis pub/sub | Done. Smoke-tested. |
+| G2 Innings summary with 3 highlights | Done |
+| Bonus: push notifications, offline PWA, voice Ask | Not built |
+| Public deployment (live link) | Not deployed |
+
+## AI usage log
+
+This project was built in a single Claude Code session, with Claude (Anthropic's model) writing
+the code and the human directing scope and reviewing output.
+
+| Date | Tool | Used for | Verification |
+| --- | --- | --- | --- |
+| 2026-12-21 | Claude (Claude Code) | Architecture, all server and client code, tests, these docs | 43 tests run against a real Postgres; load test; headless-browser renders |
+
+Runtime AI in the product (optional, off unless a key is set): commentary, Ask phrasing, innings
+highlights and chat moderation, via any OpenAI-compatible provider. Every LLM output is checked
+against computed facts or rules before it is shown. See the Ask and Verification sections above.
 
 ### Configuration
 
