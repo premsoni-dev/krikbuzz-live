@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <title>Krikbuzz Live</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to match</a>
+
+  <header class="topbar">
+    <h1 class="brand">Krikbuzz <span>Live</span></h1>
+    <p id="conn" class="conn" role="status" aria-live="polite">Connecting…</p>
+    <div class="account">
+      <span id="who" class="who"></span>
+      <button id="auth-toggle" type="button" class="ghost">Log in</button>
+      <button id="logout" type="button" class="ghost" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="auth" class="card auth" aria-labelledby="auth-title" hidden>
+      <h2 id="auth-title">Join the match</h2>
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form">Log in</button>
+        <button type="button" role="tab" id="tab-signup" aria-selected="false" aria-controls="auth-form">Sign up</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="field" id="name-field" hidden>
+          <label for="name">Name</label>
+          <input id="name" name="name" autocomplete="name" maxlength="40">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="password">Password (8+ characters)</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        </div>
+        <p id="auth-error" class="error" role="alert" hidden></p>
+        <button id="auth-submit" class="primary" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <p id="loading" class="state" role="status">Loading the match…</p>
+    <p id="load-error" class="error state" role="alert" hidden>
+      We couldn't load the match. <button type="button" id="retry" class="link">Try again</button>
+    </p>
+
+    <div id="match" hidden>
+      <section class="scoreboard card" aria-labelledby="match-title">
+        <p class="status"><span id="status-pill" class="pill">Live</span></p>
+        <h2 id="match-title">Match</h2>
+        <p class="score" id="score" aria-live="polite" aria-atomic="true">–</p>
+        <p class="meta" id="score-meta"></p>
+        <div class="admin" id="admin-bar" hidden>
+          <button id="simulate" type="button" class="ghost">Pause simulator</button>
+          <span id="admin-msg" role="status"></span>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="pred-title">
+          <h3 id="pred-title">Predict the next over</h3>
+          <p id="pred-status" class="muted" role="status">Log in to make a prediction.</p>
+          <div id="buckets" class="buckets" role="group" aria-label="Runs in the next over"></div>
+          <p id="pred-msg" class="msg" role="status"></p>
+          <h4>Your picks</h4>
+          <ul id="my-picks" class="list"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="lb-title">
+          <h3 id="lb-title">Leaderboard</h3>
+          <ol id="leaderboard" class="list"></ol>
+          <p id="lb-empty" class="muted" hidden>No scored predictions yet. Scores update after each over.</p>
+        </section>
+      </div>
+
+      <div class="grid">
+        <section class="card feed-card" aria-labelledby="feed-title">
+          <h3 id="feed-title">Ball by ball</h3>
+          <ol id="feed" class="feed" aria-label="Deliveries, newest first"></ol>
+          <p id="feed-empty" class="muted" hidden>The first ball is on its way.</p>
+        </section>
+
+        <section class="card" aria-labelledby="chat-title">
+          <h3 id="chat-title">Fan chat</h3>
+          <ul id="chat" class="chat" aria-label="Chat messages"></ul>
+          <p id="chat-empty" class="muted" hidden>No messages yet. Say something.</p>
+          <form id="chat-form" class="inline">
+            <label for="chat-input" class="sr-only">Message</label>
+            <input id="chat-input" maxlength="280" autocomplete="off" placeholder="Say something about the match">
+            <button type="submit" class="primary">Send</button>
+          </form>
+          <p id="chat-error" class="error" role="alert" hidden></p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="ask-title">
+        <h3 id="ask-title">Ask the match</h3>
+        <p class="muted">Answers come only from this match's stored data.</p>
+        <form id="ask-form" class="inline">
+          <label for="ask-input" class="sr-only">Your question</label>
+          <input id="ask-input" maxlength="200" autocomplete="off" placeholder="e.g. who is the top scorer?">
+          <button type="submit" class="primary">Ask</button>
+        </form>
+        <p id="ask-answer" class="answer" aria-live="polite"></p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
